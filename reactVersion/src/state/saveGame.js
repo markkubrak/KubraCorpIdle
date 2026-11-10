@@ -74,11 +74,38 @@ export function applyMigrations(
   return current;
 }
 
+// Turns a game state into save text. Used for both localStorage and export files.
+export function serializeSave(state, now = Date.now(), space) {
+  return JSON.stringify({ version: SAVE_VERSION, savedAt: now, state }, null, space);
+}
+
+// Turns save text (from localStorage or an imported file) into a valid game
+// state, or returns null if the text isn't a usable save. Never throws.
+export function parseSave(raw) {
+  try {
+    const save = JSON.parse(raw);
+    if (!isPlainObject(save) || !Number.isInteger(save.version)) return null;
+    // A save from a newer version of the game can't be understood by this one.
+    if (save.version > SAVE_VERSION || save.version < 1) return null;
+    if (!isPlainObject(save.state)) return null;
+
+    const migrated = applyMigrations(save.version, save.state);
+    const state = mergeOntoDefaults(initialState, migrated);
+
+    // `gathering` must be a resource that exists.
+    if (state.gathering !== null && !(state.gathering in resources)) {
+      state.gathering = null;
+    }
+    return state;
+  } catch {
+    return null;
+  }
+}
+
 export function saveGame(state, storage = getStorage(), now = Date.now()) {
   if (!storage) return false;
   try {
-    const save = { version: SAVE_VERSION, savedAt: now, state };
-    storage.setItem(SAVE_KEY, JSON.stringify(save));
+    storage.setItem(SAVE_KEY, serializeSave(state, now));
     return true;
   } catch {
     return false; // storage full or blocked; the game keeps running unsaved
@@ -93,22 +120,7 @@ export function loadGame(storage = getStorage()) {
   try {
     const raw = storage.getItem(SAVE_KEY);
     if (raw === null) return initialState;
-
-    const save = JSON.parse(raw);
-    if (!isPlainObject(save) || !Number.isInteger(save.version)) {
-      return initialState;
-    }
-    // A save from a newer version of the game can't be understood by this one.
-    if (save.version > SAVE_VERSION || save.version < 1) return initialState;
-
-    const migrated = applyMigrations(save.version, save.state);
-    const state = mergeOntoDefaults(initialState, migrated);
-
-    // `gathering` must be a resource that exists.
-    if (state.gathering !== null && !(state.gathering in resources)) {
-      state.gathering = null;
-    }
-    return state;
+    return parseSave(raw) ?? initialState;
   } catch {
     return initialState;
   }

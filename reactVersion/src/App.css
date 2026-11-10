@@ -108,6 +108,40 @@ section {
     border-radius: 8px;
 }
 
+.settingsActions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.dangerButton {
+    background-color: #a8432f;
+    color: #eadcc5;
+}
+
+.dangerButton:hover {
+    background-color: #c4573f;
+}
+
+.confirmBar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+
+    margin-top: 1.25rem;
+    padding: 1rem 1.25rem;
+
+    background-color: #35251d;
+    border-left: 4px solid #a8432f;
+    border-radius: 8px;
+}
+
+.confirmBar p {
+    flex: 1 1 100%;
+    margin: 0;
+}
+
 footer {
     text-align: center;
 

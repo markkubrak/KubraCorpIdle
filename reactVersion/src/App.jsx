@@ -5,6 +5,7 @@ import Header from "./components/Header";
 import StatusPanel from "./components/StatusPanel";
 import ResourceGrid from "./components/ResourceGrid";
 import SkillList from "./components/SkillList";
+import SettingsPanel from "./components/SettingsPanel";
 import Footer from "./components/Footer";
 import "./App.css";
 
@@ -29,6 +30,11 @@ function App() {
         />
         <ResourceGrid amounts={state.resources} />
         <SkillList xp={state.xp} />
+        <SettingsPanel
+          state={state}
+          onReset={() => dispatch({ type: "reset" })}
+          onImport={(imported) => dispatch({ type: "load", state: imported })}
+        />
       </main>
 
       <Footer />

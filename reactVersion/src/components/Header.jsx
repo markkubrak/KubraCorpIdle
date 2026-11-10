@@ -9,6 +9,7 @@ function Header() {
           <li><a href="#mainCharacter">Main</a></li>
           <li><a href="#resources">Resources</a></li>
           <li><a href="#skills">Skills</a></li>
+          <li><a href="#settings">Settings</a></li>
         </ul>
       </nav>
     </header>

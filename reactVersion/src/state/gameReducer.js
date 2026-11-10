@@ -33,6 +33,14 @@ export function gameReducer(state, action) {
         },
       };
     }
+    case "reset":
+      return initialState;
+
+    // Replace the whole state, e.g. from an imported save. The caller must pass
+    // a state that already went through parseSave.
+    case "load":
+      return action.state;
+
     default:
       return state;
   }
