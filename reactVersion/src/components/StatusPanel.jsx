@@ -2,18 +2,26 @@ import { useState } from "react";
 import { actions, skills } from "../data/gameData";
 import { canPerform } from "../engine/actions";
 
-function StatusPanel({ state, onPerform }) {
-  // Which action the dropdown is set to. Separate from `state.gathering`,
-  // which is the last action actually performed.
+function StatusPanel({ state, onStart, onStop }) {
+  // Which action the dropdown is set to. Separate from `state.activeAction`,
+  // which is the action that is actually running.
   const [selected, setSelected] = useState(Object.keys(actions)[0]);
 
-  const current = state.gathering ? actions[state.gathering].label : "Nothing";
+  const active = state.activeAction ? actions[state.activeAction] : null;
+  const running = state.activeAction === selected;
+  const percent = active
+    ? Math.min(100, Math.floor((state.progressMs / active.durationMs) * 100))
+    : 0;
+
+  let buttonLabel = "Start";
+  if (running) buttonLabel = "Stop";
+  else if (active) buttonLabel = "Switch";
 
   return (
     <section id="mainCharacter">
       <h2>Current Status</h2>
       <p>Gold: <span>{state.gold.toLocaleString()}</span></p>
-      <p>Doing: <span>{current}</span></p>
+      <p>Doing: <span>{active ? active.label : "Nothing"}</span></p>
 
       <label htmlFor="actionSelect">Choose an action:</label>
 
@@ -31,11 +39,24 @@ function StatusPanel({ state, onPerform }) {
 
       <button
         type="button"
-        disabled={!canPerform(state, selected)}
-        onClick={() => onPerform(selected)}
+        disabled={!running && !canPerform(state, selected)}
+        onClick={() => (running ? onStop() : onStart(selected))}
       >
-        Generate
+        {buttonLabel}
       </button>
+
+      {active && (
+        <div
+          className="progressBar"
+          role="progressbar"
+          aria-label={active.label}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={percent}
+        >
+          <div className="progressFill" style={{ width: `${percent}%` }} />
+        </div>
+      )}
     </section>
   );
 }

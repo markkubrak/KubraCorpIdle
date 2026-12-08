@@ -1,5 +1,6 @@
-import { actions, items, skills } from "../data/gameData";
+import { items, skills } from "../data/gameData";
 import { canPerform } from "../engine/actions";
+import { advanceTo } from "../engine/advance";
 
 function zeroed(table) {
   return Object.fromEntries(Object.keys(table).map((id) => [id, 0]));
@@ -9,40 +10,44 @@ function zeroed(table) {
 // Levels are NOT stored; they are derived from xp.
 export const initialState = {
   gold: 0,
-  gathering: null, // id of the last action performed, or null
+  activeAction: null, // id of the running action, or null
+  progressMs: 0, // time spent on the current repetition
+  lastTick: 0, // ms timestamp of the last update (0 = never)
   inventory: zeroed(items), // itemId -> quantity
   xp: zeroed(skills), // skillId -> total xp
+  report: null, // "while you were away" summary; shown once, never saved
 };
 
+// Time always comes in on the action (`now`) so the reducer stays pure.
 export function gameReducer(state, action) {
   switch (action.type) {
-    case "perform": {
-      if (!canPerform(state, action.actionId)) return state;
-      const def = actions[action.actionId];
+    case "tick":
+      return advanceTo(state, action.now);
 
-      const inventory = { ...state.inventory };
-      for (const [itemId, quantity] of Object.entries(def.inputs ?? {})) {
-        inventory[itemId] -= quantity;
-      }
-      inventory[def.output] += 1;
-
-      return {
-        ...state,
-        // Placeholder: +1 gold per action. Replaced by selling items in the gold step.
-        gold: state.gold + 1,
-        gathering: action.actionId,
-        inventory,
-        xp: { ...state.xp, [def.skill]: state.xp[def.skill] + def.xp },
-      };
+    case "start": {
+      // Credit the time up to now to whatever was running before switching.
+      const current = advanceTo(state, action.now);
+      if (current.activeAction === action.actionId) return current;
+      if (!canPerform(current, action.actionId)) return current;
+      return { ...current, activeAction: action.actionId, progressMs: 0 };
     }
+
+    case "stop": {
+      const current = advanceTo(state, action.now);
+      return { ...current, activeAction: null, progressMs: 0 };
+    }
+
+    case "dismissReport":
+      return { ...state, report: null };
 
     case "reset":
       return initialState;
 
     // Replace the whole state, e.g. from an imported save. The caller must pass
-    // a state that already went through parseSave.
+    // a state that already went through parseSave. Time restarts from `now`,
+    // so importing a file can't pay out the time since it was exported.
     case "load":
-      return action.state;
+      return { ...action.state, lastTick: action.now ?? action.state.lastTick };
 
     default:
       return state;

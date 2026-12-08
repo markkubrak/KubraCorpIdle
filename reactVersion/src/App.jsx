@@ -1,7 +1,10 @@
-import { useEffect, useReducer } from "react";
+import { useReducer } from "react";
 import { gameReducer } from "./state/gameReducer";
-import { loadGame, saveGame } from "./state/saveGame";
+import { loadGame } from "./state/saveGame";
+import { useGameLoop } from "./hooks/useGameLoop";
+import { useAutosave } from "./hooks/useAutosave";
 import Header from "./components/Header";
+import AwayReport from "./components/AwayReport";
 import StatusPanel from "./components/StatusPanel";
 import Inventory from "./components/Inventory";
 import SkillList from "./components/SkillList";
@@ -13,26 +16,29 @@ function App() {
   // loadGame runs once, on first render, to build the starting state.
   const [state, dispatch] = useReducer(gameReducer, undefined, loadGame);
 
-  // Save whenever the state changes.
-  useEffect(() => {
-    saveGame(state);
-  }, [state]);
+  useGameLoop(dispatch);
+  useAutosave(state);
 
   return (
     <>
       <Header />
 
       <main>
+        <AwayReport
+          report={state.report}
+          onDismiss={() => dispatch({ type: "dismissReport" })}
+        />
         <StatusPanel
           state={state}
-          onPerform={(actionId) => dispatch({ type: "perform", actionId })}
+          onStart={(actionId) => dispatch({ type: "start", actionId, now: Date.now() })}
+          onStop={() => dispatch({ type: "stop", now: Date.now() })}
         />
         <Inventory inventory={state.inventory} />
         <SkillList xp={state.xp} />
         <SettingsPanel
           state={state}
           onReset={() => dispatch({ type: "reset" })}
-          onImport={(imported) => dispatch({ type: "load", state: imported })}
+          onImport={(imported) => dispatch({ type: "load", state: imported, now: Date.now() })}
         />
       </main>
 

@@ -12,7 +12,7 @@ import { isAction } from "../engine/actions";
 // state    - the game state from gameReducer (ids and numbers only).
 
 export const SAVE_KEY = "kubraCorpIdleSave";
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 
 // Migrations upgrade a saved state by one version: migrations[n] turns a
 // version n state into a version n + 1 state. They only need to rearrange the
@@ -31,6 +31,11 @@ const migrations = {
         : null,
     };
   },
+
+  // v2 -> v3: actions run on a timer. `gathering` (the last action clicked) is
+  // replaced by `activeAction`; old saves start with nothing running. The new
+  // progressMs and lastTick fields get their defaults when merged.
+  2: (state) => ({ ...state, activeAction: null, progressMs: 0 }),
 };
 
 function getStorage() {
@@ -90,7 +95,9 @@ export function applyMigrations(
 
 // Turns a game state into save text. Used for both localStorage and export files.
 export function serializeSave(state, now = Date.now(), space) {
-  return JSON.stringify({ version: SAVE_VERSION, savedAt: now, state }, null, space);
+  // `report` is a one-time message for the screen, not part of the save.
+  const { report, ...saved } = state; // eslint-disable-line no-unused-vars
+  return JSON.stringify({ version: SAVE_VERSION, savedAt: now, state: saved }, null, space);
 }
 
 // Turns save text (from localStorage or an imported file) into a valid game
@@ -106,9 +113,10 @@ export function parseSave(raw) {
     const migrated = applyMigrations(save.version, save.state);
     const state = mergeOntoDefaults(initialState, migrated);
 
-    // `gathering` must be an action that exists.
-    if (state.gathering !== null && !isAction(state.gathering)) {
-      state.gathering = null;
+    // `activeAction` must be an action that exists.
+    if (state.activeAction !== null && !isAction(state.activeAction)) {
+      state.activeAction = null;
+      state.progressMs = 0;
     }
     return state;
   } catch {
