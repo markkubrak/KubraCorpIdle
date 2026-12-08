@@ -57,13 +57,13 @@ section {
     min-height: 280px;
 }
 
-.resourcegrid {
+.inventoryGrid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
     gap: 1.25rem;
 }
 
-.resourceCard {
+.itemCard {
     padding: 1.5rem;
     text-align: center;
 
@@ -74,16 +74,16 @@ section {
     transition: transform 0.2s ease, border-color 0.2s ease;
 }
 
-.resourceCard:hover {
+.itemCard:hover {
     transform: translateY(-4px);
     border-color: #d6a84f;
 }
 
-.resourceCard h3 {
+.itemCard h3 {
     margin-top: 0;
 }
 
-.resourceCard p {
+.itemCard p {
     font-size: 2rem;
     font-weight: 700;
     color: #d6a84f;

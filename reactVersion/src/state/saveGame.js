@@ -1,5 +1,5 @@
-import { resources } from "../data/gameData";
 import { initialState } from "./gameReducer";
+import { isAction } from "../engine/actions";
 
 // Saving and loading the game. Plain JS, no React.
 //
@@ -12,12 +12,26 @@ import { initialState } from "./gameReducer";
 // state    - the game state from gameReducer (ids and numbers only).
 
 export const SAVE_KEY = "kubraCorpIdleSave";
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 
 // Migrations upgrade a saved state by one version: migrations[n] turns a
-// version n state into a version n + 1 state. Example for later:
-//   migrations[1] = (state) => ({ ...state, inventory: {} });
-const migrations = {};
+// version n state into a version n + 1 state. They only need to rearrange the
+// data; values are validated afterwards by mergeOntoDefaults.
+const migrations = {
+  // v1 -> v2: `resources` became `inventory` (item ids), and `gathering`
+  // changed from a resource id to an action id.
+  1: (state) => {
+    const old = isPlainObject(state.resources) ? state.resources : {};
+    const oldGathering = { wood: "chopLogs", copper: "mineCopper", fish: "fishShrimp" };
+    return {
+      ...state,
+      inventory: { logs: old.wood, copperOre: old.copper, shrimp: old.fish },
+      gathering: Object.hasOwn(oldGathering, state.gathering)
+        ? oldGathering[state.gathering]
+        : null,
+    };
+  },
+};
 
 function getStorage() {
   // Accessing localStorage can throw (blocked site data, private windows).
@@ -34,7 +48,7 @@ function isPlainObject(value) {
 
 // Builds a state with exactly the shape of `defaults`, taking values from
 // `saved` only when they are valid. Missing keys get defaults (so adding a new
-// skill later never breaks old saves); unknown keys are dropped.
+// item or skill later never breaks old saves); unknown keys are dropped.
 function mergeOntoDefaults(defaults, saved) {
   const source = isPlainObject(saved) ? saved : {};
   const result = {};
@@ -92,8 +106,8 @@ export function parseSave(raw) {
     const migrated = applyMigrations(save.version, save.state);
     const state = mergeOntoDefaults(initialState, migrated);
 
-    // `gathering` must be a resource that exists.
-    if (state.gathering !== null && !(state.gathering in resources)) {
+    // `gathering` must be an action that exists.
+    if (state.gathering !== null && !isAction(state.gathering)) {
       state.gathering = null;
     }
     return state;

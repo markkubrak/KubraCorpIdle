@@ -7,7 +7,7 @@ function Header() {
       <nav aria-label="Main navigation">
         <ul>
           <li><a href="#mainCharacter">Main</a></li>
-          <li><a href="#resources">Resources</a></li>
+          <li><a href="#inventory">Inventory</a></li>
           <li><a href="#skills">Skills</a></li>
           <li><a href="#settings">Settings</a></li>
         </ul>

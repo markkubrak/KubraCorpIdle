@@ -3,7 +3,7 @@ import { gameReducer } from "./state/gameReducer";
 import { loadGame, saveGame } from "./state/saveGame";
 import Header from "./components/Header";
 import StatusPanel from "./components/StatusPanel";
-import ResourceGrid from "./components/ResourceGrid";
+import Inventory from "./components/Inventory";
 import SkillList from "./components/SkillList";
 import SettingsPanel from "./components/SettingsPanel";
 import Footer from "./components/Footer";
@@ -24,11 +24,10 @@ function App() {
 
       <main>
         <StatusPanel
-          gold={state.gold}
-          gathering={state.gathering}
-          onGenerate={(resource) => dispatch({ type: "gather", resource })}
+          state={state}
+          onPerform={(actionId) => dispatch({ type: "perform", actionId })}
         />
-        <ResourceGrid amounts={state.resources} />
+        <Inventory inventory={state.inventory} />
         <SkillList xp={state.xp} />
         <SettingsPanel
           state={state}
