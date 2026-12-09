@@ -31,10 +31,9 @@ export function performOnce(state, actionId) {
   }
   inventory[def.output] += 1;
 
+  // Actions give items and XP only. Gold comes from selling items (engine/shop.js).
   return {
     ...state,
-    // Placeholder: +1 gold per repetition. Replaced by selling items in the gold step.
-    gold: state.gold + 1,
     inventory,
     xp: { ...state.xp, [def.skill]: state.xp[def.skill] + def.xp },
   };

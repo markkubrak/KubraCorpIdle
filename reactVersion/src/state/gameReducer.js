@@ -1,6 +1,7 @@
 import { items, skills } from "../data/gameData";
 import { canPerform } from "../engine/actions";
 import { advanceTo } from "../engine/advance";
+import { sellItem } from "../engine/shop";
 
 function zeroed(table) {
   return Object.fromEntries(Object.keys(table).map((id) => [id, 0]));
@@ -36,6 +37,9 @@ export function gameReducer(state, action) {
       const current = advanceTo(state, action.now);
       return { ...current, activeAction: null, progressMs: 0 };
     }
+
+    case "sell":
+      return sellItem(state, action.itemId, action.quantity);
 
     case "dismissReport":
       return { ...state, report: null };

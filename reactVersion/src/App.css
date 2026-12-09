@@ -54,6 +54,9 @@ section {
 
     text-align: center;
 
+    padding: 1rem;
+    gap: 1rem;
+
     min-height: 280px;
 }
 
@@ -111,6 +114,8 @@ section {
 .settingsActions {
     display: flex;
     flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
     gap: 1rem;
 }
 
@@ -164,6 +169,54 @@ section {
 
 #awayReport ul {
     padding-left: 1.25rem;
+}
+
+.shopList {
+    display: grid;
+    gap: 0.75rem;
+
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.shopRow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+
+    padding: 1rem 1.25rem;
+
+    background-color: #35251d;
+    border-left: 4px solid #c47a44;
+    border-radius: 8px;
+}
+
+.shopName {
+    flex: 1 1 140px;
+    font-weight: 700;
+    color: #d6a84f;
+}
+
+.shopRow input {
+    width: 6rem;
+    padding: 0.4rem 0.5rem;
+
+    background-color: #1c1410;
+    color: #eadcc5;
+    border: 1px solid #6b4935;
+    border-radius: 6px;
+    font-size: 1rem;
+}
+
+.shopRow button {
+    padding: 0.5rem 1rem;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
 }
 
 footer {

@@ -7,6 +7,7 @@ import Header from "./components/Header";
 import AwayReport from "./components/AwayReport";
 import StatusPanel from "./components/StatusPanel";
 import Inventory from "./components/Inventory";
+import Shop from "./components/Shop";
 import SkillList from "./components/SkillList";
 import SettingsPanel from "./components/SettingsPanel";
 import Footer from "./components/Footer";
@@ -34,6 +35,10 @@ function App() {
           onStop={() => dispatch({ type: "stop", now: Date.now() })}
         />
         <Inventory inventory={state.inventory} />
+        <Shop
+          inventory={state.inventory}
+          onSell={(itemId, quantity) => dispatch({ type: "sell", itemId, quantity })}
+        />
         <SkillList xp={state.xp} />
         <SettingsPanel
           state={state}

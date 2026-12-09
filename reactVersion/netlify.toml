@@ -1,0 +1,11 @@
+# Netlify build settings for the React version of Kubra Corp Idle.
+# Netlify must use "reactVersion" as the base directory (set in the site's
+# settings), so the paths below are relative to this folder.
+
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  # Vite needs a recent Node version.
+  NODE_VERSION = "22"
