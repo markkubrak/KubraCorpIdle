@@ -4,7 +4,8 @@ Welcome to the React version!
 
 An idle game inspired by Old School RuneScape and Melvor Idle, built with React and Vite for my modern web development class. This is the most up to date version of the project. The original vanilla HTML/CSS/JS version is kept in the `vanillaVersion` folder and is still live.
 
-- **Play the React version:** https://kubracorp-r.netlify.app/
+- **Play the React version (with the Bestiary, Project 3):** https://kubracorpidle-p3.netlify.app/
+- **React version without the Bestiary (Project 2):** https://kubracorp-r.netlify.app/
 - **Original vanilla version:** https://kubracorpidle.netlify.app/
 
 ## What you can do
