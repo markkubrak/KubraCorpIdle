@@ -10,7 +10,7 @@ function Inventory({ inventory }) {
       <h2>Inventory</h2>
 
       {owned.length === 0 ? (
-        <p>Nothing yet. Pick an action above and press Generate.</p>
+        <p>Nothing yet. Pick an action above and press the start button to begin grinding.</p>
       ) : (
         <div className="inventoryGrid">
           {owned.map(([id, item]) => (
