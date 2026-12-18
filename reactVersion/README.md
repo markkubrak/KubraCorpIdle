@@ -14,6 +14,17 @@ An idle game inspired by Old School RuneScape and Melvor Idle, built with React 
 - **Inventory:** everything you gather is kept as items.
 - **Shop:** sell items for gold, choosing a quantity or selling everything you have of one item. Gold only comes from selling.
 - **Save, export, import and reset:** from the Settings section.
+- **Bestiary:** look up monsters by name and see their stats, loaded live from the D&D 5e API.
+
+## The Bestiary and the API it uses (Project 3)
+
+The Bestiary uses the **[D&D 5th Edition API](https://www.dnd5eapi.co/)** (`https://www.dnd5eapi.co/api/2014/monsters`). It is free, needs no key, and allows requests from the browser.
+
+- One request loads the list of monster names. The search box filters that list in the browser, so typing never sends a request.
+- Clicking a monster sends a second request for that monster's details.
+- Both requests go through a custom hook, `useFetch(url)` in `src/hooks/useFetch.js`, which returns `data`, `loading`, `error` and a `retry` function. Every request shows a loading message, then either the data or an error message with a **Try again** button.
+
+**To see the error state:** go to Settings > Developer and tick **Simulate network failure**. The Bestiary then requests an address that does not exist, the API answers 404, and both the list and the selected monster show their error messages. Untick it to load the real data again. This switch is not saved, so it is off after a page reload.
 
 ## Some features I wanted to explain
 
@@ -47,8 +58,8 @@ src/
   data/        game content and tuning: items, skills, actions, balance numbers
   engine/      game rules in plain JavaScript (no React): levels, actions, time, shop
   state/       the reducer that holds the game state, and saving/loading
-  hooks/       the game loop timer and the autosave
-  components/  the screen: status, inventory, shop, skills, settings, away report
+  hooks/       the game loop timer, the autosave, and useFetch for the Bestiary
+  components/  the screen: status, inventory, shop, skills, bestiary, settings, away report
 ```
 
 The game rules in `engine/` and `state/` don't use React, so they can be tested on their own. The saved state only stores plain data (item ids, numbers and XP); levels are always calculated from XP. Saves have a version number, so older saves are upgraded automatically when the game changes.
@@ -61,4 +72,4 @@ The React version is hosted on Netlify. The build settings are in `netlify.toml`
 
 ## What's next
 
-Crafting skills such as Smithing, equipment and tools, combat, and a visual polish pass.
+Crafting skills such as Smithing, equipment and tools, combat (Bestiary monsters could become enemies), and a visual polish pass.
