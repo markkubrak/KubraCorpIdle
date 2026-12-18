@@ -10,6 +10,7 @@ function Header() {
           <li><a href="#inventory">Inventory</a></li>
           <li><a href="#shop">Shop</a></li>
           <li><a href="#skills">Skills</a></li>
+          <li><a href="#bestiary">Bestiary</a></li>
           <li><a href="#settings">Settings</a></li>
         </ul>
       </nav>

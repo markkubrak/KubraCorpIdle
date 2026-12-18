@@ -219,6 +219,172 @@ button:disabled {
     cursor: not-allowed;
 }
 
+.bestiaryLayout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+}
+
+.bestiaryList label {
+    display: block;
+    margin-bottom: 0.4rem;
+    font-weight: 600;
+}
+
+.bestiaryList input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0.5rem 0.6rem;
+
+    background-color: #1c1410;
+    color: #eadcc5;
+    border: 1px solid #6b4935;
+    border-radius: 6px;
+    font-size: 1rem;
+}
+
+.bestiaryCount {
+    color: #8f7964;
+    font-size: 0.9rem;
+}
+
+.bestiaryList ul {
+    max-height: 420px;
+    overflow-y: auto;
+
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.bestiaryList li button {
+    width: 100%;
+    text-align: left;
+    margin-bottom: 0.25rem;
+}
+
+.bestiaryList li button[aria-pressed="true"] {
+    background-color: #d6a84f;
+    color: #1c1410;
+}
+
+.monsterDetail {
+    padding: 1.25rem;
+    background-color: #35251d;
+    border-left: 4px solid #c47a44;
+    border-radius: 8px;
+}
+
+.monsterDetail h3 {
+    margin-top: 0;
+    color: #d6a84f;
+    text-align: center;
+}
+
+.monsterType {
+    font-style: italic;
+    text-transform: capitalize;
+    text-align: center;
+}
+
+.monsterDetail img {
+    display: block;
+    margin-inline: auto;
+    max-width: 100%;
+    height: auto;
+    border-radius: 8px;
+}
+
+.monsterDetail h4 {
+    text-align: center;
+}
+
+.monsterStats {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 0.25rem 1rem;
+}
+
+.monsterStats dt {
+    font-weight: 700;
+}
+
+.monsterStats dd {
+    margin: 0;
+}
+
+.abilityScores {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 0.5rem;
+
+    list-style: none;
+    padding: 0;
+    text-align: center;
+}
+
+.abilityScores span {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #d6a84f;
+}
+
+.loading {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+/* A ring with one gold side, turned round and round by the spin animation. */
+.spinner {
+    flex-shrink: 0;
+    width: 1.25rem;
+    height: 1.25rem;
+
+    border: 3px solid #5b4030;
+    border-top-color: #d6a84f;
+    border-radius: 50%;
+
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Players who ask their system for less motion get a slow pulse instead. */
+@media (prefers-reduced-motion: reduce) {
+    .spinner {
+        animation: pulse 1.5s ease-in-out infinite;
+    }
+}
+
+@keyframes pulse {
+    50% {
+        opacity: 0.4;
+    }
+}
+
+.fetchError {
+    padding: 1rem 1.25rem;
+    background-color: #35251d;
+    border-left: 4px solid #a8432f;
+    border-radius: 8px;
+}
+
+.fetchError p {
+    margin-top: 0;
+}
+
+.devToggle {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
 footer {
     text-align: center;
 
@@ -232,6 +398,11 @@ footer {
 @media (min-width: 700px) {
     #skills {
         grid-template-columns: repeat(3, 1fr);
+    }
+
+    .bestiaryLayout {
+        grid-template-columns: minmax(220px, 1fr) 2fr;
+        align-items: start;
     }
 }
 

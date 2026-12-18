@@ -3,7 +3,7 @@ import { parseSave, serializeSave } from "../state/saveGame";
 
 const MAX_IMPORT_BYTES = 1_000_000;
 
-function SettingsPanel({ state, onReset, onImport }) {
+function SettingsPanel({ state, onReset, onImport, simulateFailure, onSimulateFailureChange }) {
   const fileInput = useRef(null);
 
   // A destructive action waiting for the player to confirm:
@@ -105,6 +105,16 @@ function SettingsPanel({ state, onReset, onImport }) {
       )}
 
       {notice && <p role="status">{notice}</p>}
+
+      <h3>Developer</h3>
+      <label className="devToggle">
+        <input
+          type="checkbox"
+          checked={simulateFailure}
+          onChange={(event) => onSimulateFailureChange(event.target.checked)}
+        />
+        Simulate network failure (the Bestiary requests a broken address)
+      </label>
     </section>
   );
 }
