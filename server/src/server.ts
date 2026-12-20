@@ -1,6 +1,7 @@
 import express from "express";
 import { requestLogger } from "./middleware/requestLogger.js";
 import { errorHandler, notFound } from "./middleware/errorHandlers.js";
+import { savesRouter } from "./routes/saves.js";
 
 const app = express();
 
@@ -12,6 +13,9 @@ app.use(express.json()); // parses JSON bodies into req.body
 app.get("/", (_req, res) => {
   res.json({ ok: true, message: "Kubra Corp Idle API" });
 });
+
+// Every /saves route lives in routes/saves.ts.
+app.use("/saves", savesRouter);
 
 // These two go last: nothing matched, or something went wrong.
 app.use(notFound);
