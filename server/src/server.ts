@@ -1,11 +1,21 @@
 import express from "express";
+import { requestLogger } from "./middleware/requestLogger.js";
+import { errorHandler, notFound } from "./middleware/errorHandlers.js";
 
 const app = express();
+
+// Middleware runs top to bottom for every request.
+app.use(requestLogger); // first, so it times and logs every request
+app.use(express.json()); // parses JSON bodies into req.body
 
 // Health check: a quick way to see that the server is up.
 app.get("/", (_req, res) => {
   res.json({ ok: true, message: "Kubra Corp Idle API" });
 });
+
+// These two go last: nothing matched, or something went wrong.
+app.use(notFound);
+app.use(errorHandler);
 
 // Vercel imports the app and runs it for us, so only listen when running locally.
 if (!process.env.VERCEL) {
