@@ -8,3 +8,6 @@ dist
 
 # Vercel's local link folder
 .vercel
+
+# Supabase CLI cache
+supabase/.temp
