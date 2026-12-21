@@ -141,3 +141,22 @@ export function parseNewSave(body: unknown): NewSave {
   if (problems.length > 0) throw new HttpError(400, "The save is not valid.", problems);
   return { name, state };
 }
+
+// PATCH /saves/:id body: { "name"?: "...", "state"?: { ... } }, at least one.
+// `state`, when sent, replaces the whole stored game state (a save is one
+// snapshot, so there is nothing to merge). Throws a 400 listing every problem.
+export function parseSaveChanges(body: unknown): Partial<NewSave> {
+  const problems: string[] = [];
+  if (!checkKeys(body, ["name", "state"], "Request body", problems)) {
+    throw new HttpError(400, 'Send Content-Type: application/json with a body like {"name": "New name"}.', problems);
+  }
+  if (body.name === undefined && body.state === undefined) {
+    throw new HttpError(400, "Nothing to change: send name, state, or both.");
+  }
+
+  const changes: Partial<NewSave> = {};
+  if (body.name !== undefined) changes.name = checkName(body.name, problems);
+  if (body.state !== undefined) changes.state = checkState(body.state, problems);
+  if (problems.length > 0) throw new HttpError(400, "The changes are not valid.", problems);
+  return changes;
+}

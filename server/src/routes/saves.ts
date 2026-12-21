@@ -1,7 +1,7 @@
 import { Router, type Request, type Response } from "express";
 import { supabase, type SaveRow } from "../db.js";
 import { HttpError } from "../httpError.js";
-import { parseNewSave } from "../validation/saveBody.js";
+import { parseNewSave, parseSaveChanges } from "../validation/saveBody.js";
 
 export const savesRouter = Router();
 
@@ -81,4 +81,30 @@ savesRouter.post("/", async (req: Request, res: Response<SaveRow>) => {
   if (error) throw error;
 
   res.status(201).location(`/saves/${data.id}`).json(data);
+});
+
+// PATCH /saves/:id  body: { "name"?: "...", "state"?: { ... } }
+//   200 with the updated save, 400 for a bad id or body, 404 if it doesn't exist.
+savesRouter.patch("/:id", async (req: Request<{ id: string }>, res: Response<SaveRow>) => {
+  const id = parseId(req.params.id);
+  const changes = parseSaveChanges(req.body);
+
+  // .select() returns the changed row; no row back means no save had that id.
+  const { data, error } = await supabase.from("saves").update(changes).eq("id", id).select().maybeSingle();
+  if (error) throw error;
+  if (!data) throw new HttpError(404, `Save ${id} not found.`);
+
+  res.json(data); // updated_at was set by the database trigger
+});
+
+// DELETE /saves/:id
+//   200 with the save that was deleted (so a client could offer "undo"), or 404.
+savesRouter.delete("/:id", async (req: Request<{ id: string }>, res: Response<SaveRow>) => {
+  const id = parseId(req.params.id);
+
+  const { data, error } = await supabase.from("saves").delete().eq("id", id).select().maybeSingle();
+  if (error) throw error;
+  if (!data) throw new HttpError(404, `Save ${id} not found.`);
+
+  res.json(data);
 });
