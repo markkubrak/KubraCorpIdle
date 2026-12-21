@@ -78,6 +78,17 @@ await expect("GET /saves, made-up token", `${API}/saves`, { headers: bearer(FAKE
 await expect("GET /saves, publishable key as the token", `${API}/saves`, { headers: bearer(PUBLISHABLE_KEY) }, 401);
 await expect("DELETE /saves/1, made-up token", `${API}/saves/1`, { method: "DELETE", headers: bearer(FAKE_TOKEN) }, 401);
 
+// Forged tokens that look more real: they name Supabase's actual signing key
+// (its public "kid"), claim to be a logged-in user, and carry a fake signature.
+const jwks = await (await fetch(`${SUPABASE_URL.replace(/\/+$/, "")}/auth/v1/.well-known/jwks.json`)).json();
+const kid = jwks.keys?.[0]?.kid;
+const b64 = (value) => Buffer.from(JSON.stringify(value)).toString("base64url");
+const forge = (header) =>
+  `${b64({ typ: "JWT", kid, ...header })}.${b64({ sub: "00000000-0000-0000-0000-000000000000", role: "authenticated", exp: 4102444800 })}.${Buffer.from("forged").toString("base64url")}`;
+for (const alg of ["ES256", "RS256", "PS256", "none"]) {
+  await expect(`GET /saves, forged ${alg} token with the real key id`, `${API}/saves`, { headers: bearer(forge({ alg })) }, 401);
+}
+
 console.log("\nSide door, no login:");
 await expect("visitor reads user_saves", `${SIDE_DOOR}?select=*`, { headers: sideDoor() }, 401);
 await expect("visitor adds a save", SIDE_DOOR, { method: "POST", headers: sideDoor(), body: { name: "x", state: {} } }, 401);
