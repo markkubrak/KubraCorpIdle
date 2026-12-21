@@ -1,4 +1,6 @@
 import express from "express";
+import cors from "cors";
+import { corsOrigins } from "./corsOrigins.js";
 import { requestLogger } from "./middleware/requestLogger.js";
 import { errorHandler, notFound } from "./middleware/errorHandlers.js";
 import { savesRouter } from "./routes/saves.js";
@@ -6,12 +8,19 @@ import { savesRouter } from "./routes/saves.js";
 const app = express();
 
 // Middleware runs top to bottom for every request.
-app.use(requestLogger); // first, so it times and logs every request
+app.use(requestLogger); // first, so it times and logs every request, preflights included
+
+// CORS: only the sites in CORS_ORIGINS get the Access-Control-Allow-Origin
+// header, so only they can read responses in a browser. It also answers the
+// browser's OPTIONS "preflight" before any route (or, later, the token check) runs.
+app.use(cors({ origin: corsOrigins }));
+
 app.use(express.json()); // parses JSON bodies into req.body
 
-// Health check: a quick way to see that the server is up.
+// Health check: a quick way to see that the server is up. The allow list is
+// not secret (browsers see it anyway), and showing it helps debug CORS errors.
 app.get("/", (_req, res) => {
-  res.json({ ok: true, message: "Kubra Corp Idle API" });
+  res.json({ ok: true, message: "Kubra Corp Idle API", corsOrigins });
 });
 
 // Every /saves route lives in routes/saves.ts.
