@@ -9,7 +9,8 @@ nav ul {
     display: flex;
     justify-content: center;
     align-items: center;
-    gap: 2rem;
+    flex-wrap: wrap; /* links move to a second line instead of running off a narrow screen */
+    gap: 0.5rem 2rem;
 
     list-style-type: none;
     padding: 0;
@@ -466,6 +467,64 @@ footer {
 
 .apiStatusDown::before {
     color: #a8432f;
+}
+
+/* Cloud saves: a name box with its button, then one row per save. */
+.cloudSaveForm {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+}
+
+.cloudSaveForm label {
+    display: grid;
+    gap: 0.4rem;
+    font-weight: 600;
+}
+
+.cloudSaveForm input {
+    padding: 0.5rem 0.6rem;
+    background-color: #1c1410;
+    color: #eadcc5;
+    border: 1px solid #6b4935;
+    border-radius: 6px;
+}
+
+.cloudList {
+    display: grid;
+    gap: 0.75rem;
+    margin: 1.25rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.cloudList li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    background-color: #35251d;
+    border-radius: 8px;
+}
+
+.cloudList li > div:first-child {
+    display: grid;
+    gap: 0.2rem;
+}
+
+.cloudDate {
+    font-size: 0.9rem;
+    opacity: 0.8;
+}
+
+.cloudButtons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
 }
 
 @media (min-width: 700px) {

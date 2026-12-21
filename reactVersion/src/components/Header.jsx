@@ -46,6 +46,7 @@ function Header({ user, checking }) {
           <li><a href="#shop">Shop</a></li>
           <li><a href="#skills">Skills</a></li>
           <li><a href="#bestiary">Bestiary</a></li>
+          {user && <li><a href="#cloudSaves">Cloud saves</a></li>}
           <li><a href="#settings">Settings</a></li>
         </ul>
       </nav>

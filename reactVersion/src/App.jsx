@@ -12,6 +12,7 @@ import Inventory from "./components/Inventory";
 import Shop from "./components/Shop";
 import SkillList from "./components/SkillList";
 import Bestiary from "./components/Bestiary";
+import CloudSaves from "./components/CloudSaves";
 import SettingsPanel from "./components/SettingsPanel";
 import Footer from "./components/Footer";
 import "./App.css";
@@ -53,6 +54,14 @@ function App() {
         />
         <SkillList xp={state.xp} />
         <Bestiary simulateFailure={simulateFailure} />
+        {/* Logged-in players only. key: a different player gets a fresh panel. */}
+        {user && (
+          <CloudSaves
+            key={user.id}
+            state={state}
+            onLoad={(loaded) => dispatch({ type: "load", state: loaded, now: Date.now() })}
+          />
+        )}
         <SettingsPanel
           state={state}
           simulateFailure={simulateFailure}
