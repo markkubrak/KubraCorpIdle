@@ -43,7 +43,10 @@ function checkKeys(body: unknown, allowed: string[], what: string, problems: str
     return false;
   }
   for (const key of Object.keys(body)) {
-    if (!allowed.includes(key)) {
+    if (key === "user_id") {
+      // The owner always comes from the login token, so nobody can save as someone else.
+      problems.push(`${what}: do not send "user_id". The owner is taken from your login token.`);
+    } else if (!allowed.includes(key)) {
       problems.push(`${what}: unknown field "${key}". Allowed fields: ${allowed.join(", ")}.`);
     }
   }
