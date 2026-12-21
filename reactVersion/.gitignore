@@ -12,6 +12,15 @@ dist
 dist-ssr
 *.local
 
+# Secrets: never commit these (the publishable key is public, but keep
+# every .env file out of git anyway)
+.env
+.env.*
+!.env.example
+
+# Vercel's local link folder
+.vercel
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
