@@ -3,6 +3,7 @@ import cors from "cors";
 import { corsOrigins } from "./corsOrigins.js";
 import { requestLogger } from "./middleware/requestLogger.js";
 import { errorHandler, notFound } from "./middleware/errorHandlers.js";
+import { requireAuth } from "./middleware/requireAuth.js";
 import { savesRouter } from "./routes/saves.js";
 
 const app = express();
@@ -21,6 +22,12 @@ app.use(express.json()); // parses JSON bodies into req.body
 // not secret (browsers see it anyway), and showing it helps debug CORS errors.
 app.get("/", (_req, res) => {
   res.json({ ok: true, message: "Kubra Corp Idle API", corsOrigins });
+});
+
+// GET /me: who does the API think you are? Needs a valid login token.
+// requireAuth runs first; if the token is missing or bad, the handler never runs.
+app.get("/me", requireAuth, (req, res) => {
+  res.json({ user: req.user });
 });
 
 // Every /saves route lives in routes/saves.ts.
