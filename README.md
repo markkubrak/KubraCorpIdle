@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 Welcome to Kubra corp idle! 
 
 A little idle game I am working on for my modern web development class to learn the basics of vanilla html, css, and javascript. 
