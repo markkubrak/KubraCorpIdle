@@ -1,0 +1,8 @@
+# Files the Vercel CLI must never upload. Vercel does not read .gitignore for
+# CLI deploys, so env files are listed again here. On Vercel the VITE_ values
+# come from the project's Environment Variables instead.
+.env
+.env.*
+!.env.example
+node_modules
+dist

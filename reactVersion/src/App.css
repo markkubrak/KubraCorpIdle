@@ -397,6 +397,19 @@ footer {
     border-top: 1px solid #3d2b21;
 }
 
+/* "API: online" line in the footer: a coloured dot shows the state at a glance. */
+.apiStatus::before {
+    content: "● ";
+}
+
+.apiStatusUp::before {
+    color: #6f9a4f;
+}
+
+.apiStatusDown::before {
+    color: #a8432f;
+}
+
 @media (min-width: 700px) {
     #skills {
         grid-template-columns: repeat(3, 1fr);
