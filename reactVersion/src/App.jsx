@@ -3,7 +3,9 @@ import { gameReducer } from "./state/gameReducer";
 import { loadGame } from "./state/saveGame";
 import { useGameLoop } from "./hooks/useGameLoop";
 import { useAutosave } from "./hooks/useAutosave";
+import { useAuth } from "./hooks/useAuth";
 import Header from "./components/Header";
+import AuthPanel from "./components/AuthPanel";
 import AwayReport from "./components/AwayReport";
 import StatusPanel from "./components/StatusPanel";
 import Inventory from "./components/Inventory";
@@ -25,11 +27,16 @@ function App() {
   useGameLoop(dispatch);
   useAutosave(state);
 
+  // Who is logged in (Supabase Auth). Restored on load, kept in sync after.
+  const { user, checking } = useAuth();
+
   return (
     <>
-      <Header />
+      <Header user={user} checking={checking} />
 
       <main>
+        {/* The login form, only while nobody is logged in. */}
+        {!checking && !user && <AuthPanel />}
         <AwayReport
           report={state.report}
           onDismiss={() => dispatch({ type: "dismissReport" })}
