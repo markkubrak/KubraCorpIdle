@@ -1,6 +1,6 @@
-import type { RequestHandler } from "express";
-import { createClient, isAuthApiError, type SupabaseClient } from "@supabase/supabase-js";
-import type { Database } from "../database.types.js";
+import type { Request, RequestHandler } from "express";
+import { isAuthApiError } from "@supabase/supabase-js";
+import { clientForUser, type UserDb } from "../db.js";
 import { HttpError } from "../httpError.js";
 
 // Who sent this request, once their token has been checked.
@@ -11,18 +11,10 @@ declare global {
   namespace Express {
     interface Request {
       user?: AuthUser;
-      // A Supabase client that acts AS this user: the database sees their
-      // token, so Row Level Security only lets them touch their own rows.
-      userDb?: SupabaseClient<Database>;
+      // A Supabase client that acts AS this user (see clientForUser in db.ts).
+      userDb?: UserDb;
     }
   }
-}
-
-const url = process.env.SUPABASE_URL;
-const publishableKey = process.env.SUPABASE_PUBLISHABLE_KEY;
-
-if (!url || !publishableKey) {
-  throw new Error("Missing SUPABASE_URL or SUPABASE_PUBLISHABLE_KEY. Copy .env.example to .env and fill it in.");
 }
 
 // "Bearer eyJhbGci..." -> "eyJhbGci...". Anything else -> undefined.
@@ -43,13 +35,7 @@ export const requireAuth: RequestHandler = async (req, _res, next) => {
     throw new HttpError(401, "Log in first: send an 'Authorization: Bearer <token>' header.");
   }
 
-  // A fresh client per request, carrying the user's token on every database
-  // call. It uses the PUBLISHABLE key (not the secret one), so it has no
-  // special powers: it can only do what RLS allows this user to do.
-  const userDb = createClient<Database>(url, publishableKey, {
-    global: { headers: { Authorization: `Bearer ${token}` } },
-    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
-  });
+  const userDb = clientForUser(token);
 
   // getUser(token) sends the token to Supabase Auth, which checks its
   // signature and expiry and returns the user it belongs to.
@@ -69,3 +55,12 @@ export const requireAuth: RequestHandler = async (req, _res, next) => {
   req.userDb = userDb;
   next();
 };
+
+// For route handlers behind requireAuth: the user and their database client.
+// Throws (a 500) if a route forgot requireAuth, instead of running without a user.
+export function authOf(req: Request): { user: AuthUser; db: UserDb } {
+  if (!req.user || !req.userDb) {
+    throw new Error("authOf() used on a route without requireAuth.");
+  }
+  return { user: req.user, db: req.userDb };
+}
