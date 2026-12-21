@@ -1,0 +1,7 @@
+# Files the Vercel CLI must never upload. Vercel does not read .gitignore for
+# CLI deploys, so secrets are listed again here.
+.env
+.env.*
+!.env.example
+node_modules
+supabase/.temp
