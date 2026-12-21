@@ -93,11 +93,23 @@ export function applyMigrations(
   return current;
 }
 
+// The part of the game state that gets saved.
+// `report` is a one-time message for the screen, not part of the save.
+export function savedState(state) {
+  const { report, ...saved } = state; // eslint-disable-line no-unused-vars
+  return saved;
+}
+
 // Turns a game state into save text. Used for both localStorage and export files.
 export function serializeSave(state, now = Date.now(), space) {
-  // `report` is a one-time message for the screen, not part of the save.
-  const { report, ...saved } = state; // eslint-disable-line no-unused-vars
-  return JSON.stringify({ version: SAVE_VERSION, savedAt: now, state: saved }, null, space);
+  return JSON.stringify({ version: SAVE_VERSION, savedAt: now, state: savedState(state) }, null, space);
+}
+
+// Turns the `state` of a cloud save (from our API) into a valid game state,
+// or null. Cloud saves store only the state, so it is wrapped like a save file
+// and checked by the same code as everything else.
+export function parseCloudState(cloudState) {
+  return parseSave(JSON.stringify({ version: SAVE_VERSION, savedAt: 0, state: cloudState }));
 }
 
 // Turns save text (from localStorage or an imported file) into a valid game
