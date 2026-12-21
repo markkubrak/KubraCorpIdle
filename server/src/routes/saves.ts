@@ -1,6 +1,7 @@
 import { Router, type Request, type Response } from "express";
 import { supabase, type SaveRow } from "../db.js";
 import { HttpError } from "../httpError.js";
+import { parseNewSave } from "../validation/saveBody.js";
 
 export const savesRouter = Router();
 
@@ -69,4 +70,15 @@ savesRouter.get("/:id", async (req: Request<{ id: string }>, res: Response<SaveR
   if (!data) throw new HttpError(404, `Save ${id} not found.`);
 
   res.json(data);
+});
+
+// POST /saves  body: { "name": "My run", "state": { ...game state... } }
+//   201 with the new save (and a Location header pointing at it), or 400.
+savesRouter.post("/", async (req: Request, res: Response<SaveRow>) => {
+  const newSave = parseNewSave(req.body); // throws a 400 listing the problems
+
+  const { data, error } = await supabase.from("saves").insert(newSave).select().single();
+  if (error) throw error;
+
+  res.status(201).location(`/saves/${data.id}`).json(data);
 });
